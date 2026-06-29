@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reise-Orakel</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fbf7ef;
+      --paper-strong: #fffdf8;
+      --ink: #182130;
+      --muted: #667085;
+      --line: #ded7cc;
+      --coral: #e8614f;
+      --coral-deep: #bd4438;
+      --teal: #087c7a;
+      --teal-soft: #dff3ef;
+      --gold: #f2bd42;
+      --lime: #88a94f;
+      --blue: #315a91;
+      --shadow: 0 18px 50px rgba(24, 33, 48, 0.11);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background:
+        linear-gradient(135deg, rgba(8, 124, 122, 0.12), transparent 34%),
+        linear-gradient(315deg, rgba(232, 97, 79, 0.15), transparent 30%),
+        var(--paper);
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding-bottom: 18px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 5px;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 1rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .visual-strip {
+      position: relative;
+      min-height: 230px;
+      overflow: hidden;
+      border: 1px solid rgba(24, 33, 48, 0.1);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      background: var(--paper-strong);
+      isolation: isolate;
+    }
+
+    .visual-strip img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 230px;
+      object-fit: cover;
+    }
+
+    .trip-badge {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: calc(100% - 36px);
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid rgba(24, 33, 48, 0.16);
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.9);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 750;
+      backdrop-filter: blur(10px);
+      overflow-wrap: anywhere;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 18px 0 10px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.82);
+    }
+
+    body.group-mode .owner-only {
+      display: none !important;
+    }
+
+    body.group-mode .tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.group-mode #resultsView .grid-two {
+      grid-template-columns: 1fr;
+    }
+
+    .tab {
+      min-height: 44px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 850;
+    }
+
+    .tab.is-active {
+      background: var(--ink);
+      color: #fffdf8;
+      box-shadow: 0 8px 20px rgba(24, 33, 48, 0.16);
+    }
+
+    .view {
+      display: none;
+      padding-top: 18px;
+    }
+
+    .view.is-active {
+      display: grid;
+      gap: 28px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 0 12px;
+      border-top: 1px solid rgba(24, 33, 48, 0.15);
+    }
+
+    .section-head p {
+      margin-top: 5px;
+      max-width: 55rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(300px, 0.58fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.94);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    input,
+    select {
+      min-height: 46px;
+      padding: 10px 12px;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      padding: 12px;
+      line-height: 1.45;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(8, 124, 122, 0.15);
+      background: #ffffff;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 42px;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      min-height: 36px;
+      max-width: 100%;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 7px 6px 11px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: #075654;
+      font-weight: 850;
+    }
+
+    .chip span {
+      overflow-wrap: anywhere;
+    }
+
+    .question-list,
+    .result-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .question-row,
+    .vote-card,
+    .result-card,
+    .summary-card {
+      border: 1px solid rgba(24, 33, 48, 0.14);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.86);
+      box-shadow: 0 10px 24px rgba(24, 33, 48, 0.06);
+    }
+
+    .question-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+    }
+
+    .drag-dot {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      color: var(--muted);
+      background: rgba(24, 33, 48, 0.06);
+      font-weight: 900;
+    }
+
+    .question-row input {
+      min-height: 42px;
+      border-color: transparent;
+      background: rgba(255, 253, 248, 0.72);
+      font-weight: 740;
+    }
+
+    .empty {
+      padding: 22px;
+      border: 1px dashed rgba(24, 33, 48, 0.24);
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: rgba(255, 253, 248, 0.48);
+      line-height: 1.5;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #fffdf8;
+      font-weight: 850;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .button.secondary {
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 248, 0.9);
+      color: var(--ink);
+    }
+
+    .button.teal {
+      background: var(--teal);
+    }
+
+    .button.coral {
+      background: var(--coral);
+    }
+
+    .icon-button {
+      width: 38px;
+      min-width: 38px;
+      height: 38px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid rgba(24, 33, 48, 0.14);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.82);
+      color: var(--ink);
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .icon-button:hover,
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .quick-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quick-button {
+      width: 100%;
+      justify-content: flex-start;
+      border: 1px solid rgba(24, 33, 48, 0.12);
+      background: rgba(255, 253, 248, 0.72);
+      color: var(--ink);
+      white-space: normal;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    .vote-meta {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.4fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: end;
+    }
+
+    .vote-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .vote-card {
+      padding: 14px;
+      display: grid;
+      gap: 13px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .choice {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fffdf8;
+      color: var(--ink);
+      font-weight: 850;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      line-height: 1.15;
+    }
+
+    .choice.is-selected {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(8, 124, 122, 0.2);
+    }
+
+    .save-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .code-box {
+      display: none;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .code-box.is-visible {
+      display: grid;
+    }
+
+    .code-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-card {
+      min-height: 114px;
+      padding: 15px;
+      display: grid;
+      gap: 9px;
+      align-content: start;
+    }
+
+    .summary-number {
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      line-height: 1;
+      font-weight: 950;
+      color: var(--coral-deep);
+    }
+
+    .result-card {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .winner-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.35;
+    }
+
+    .winner-name {
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .bars {
+      display: grid;
+      gap: 8px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(92px, 0.26fr) minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.92rem;
+      font-weight: 760;
+    }
+
+    .bar-label {
+      overflow-wrap: anywhere;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(24, 33, 48, 0.08);
+    }
+
+    .bar-fill {
+      height: 100%;
+      min-width: 4px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--teal), var(--gold), var(--coral));
+    }
+
+    .import-zone {
+      display: grid;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      max-width: min(390px, calc(100vw - 36px));
+      padding: 12px 14px;
+      border: 1px solid rgba(24, 33, 48, 0.16);
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #fffdf8;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      overflow-wrap: anywhere;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .danger-zone {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-start;
+      padding-top: 12px;
+      border-top: 1px solid rgba(24, 33, 48, 0.13);
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        width: min(100% - 22px, 1180px);
+        padding-top: 18px;
+      }
+
+      .topbar,
+      .grid-two,
+      .form-grid,
+      .vote-meta,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions,
+      .footer-actions {
+        justify-content: flex-start;
+      }
+
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .visual-strip,
+      .visual-strip img {
+        min-height: 190px;
+      }
+
+      .section-head {
+        display: grid;
+        align-items: start;
+      }
+
+      .question-row {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .question-row .icon-button {
+        grid-column: 2;
+        justify-self: end;
+      }
+
+      .bar-row {
+        grid-template-columns: minmax(84px, 0.34fr) minmax(0, 1fr) auto;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+
+      .button,
+      .quick-button {
+        width: 100%;
+      }
+
+      .choice-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .bar-row {
+        grid-template-columns: 1fr auto;
+      }
+
+      .bar-track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="eyebrow">Pre-Trip-Umfrage</div>
+        <h1>Reise-Orakel</h1>
+      </div>
+      <div class="top-actions owner-only">
+        <button class="button secondary" id="copyShareLink" type="button"><span aria-hidden="true">⧉</span> Gruppenlink</button>
+        <button class="button secondary" id="exportState" type="button"><span aria-hidden="true">↓</span> Sichern</button>
+      </div>
+    </header>
+
+    <section class="visual-strip" aria-label="Reise-Orakel Übersicht">
+      <img src="travel-poll-banner.png" alt="Reiseplanung mit Karte, Notizzetteln und Abstimmungs-App">
+      <div class="trip-badge">
+        <span class="pill" id="badgeTrip">Trip-Orakel</span>
+        <span class="pill" id="badgeCount">0 Stimmen</span>
+        <span class="pill" id="badgeQuestions">0 Fragen</span>
+        <span class="pill" id="badgeOnline">Lokal</span>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Ansichten">
+      <button class="tab is-active owner-only" data-tab="setup" type="button">Setup</button>
+      <button class="tab" data-tab="vote" type="button">Abstimmen</button>
+      <button class="tab" data-tab="results" type="button">Auswertung</button>
+    </nav>
+
+    <section class="view is-active" id="setupView">
+      <div class="section-head">
+        <div>
+          <h2>Reise einstellen</h2>
+          <p>Titel, Ziel, Namen und Fragen für eure Runde.</p>
+        </div>
+        <button class="button teal" data-go="vote" type="button"><span aria-hidden="true">✓</span> Abstimmung starten</button>
+      </div>
+
+      <div class="grid-two">
+        <div class="stack">
+          <div class="form-grid">
+            <label>
+              Titel
+              <input id="pollTitle" maxlength="80" autocomplete="off">
+            </label>
+            <label>
+              Reiseziel
+              <input id="pollDestination" maxlength="80" autocomplete="off">
+            </label>
+          </div>
+
+          <div class="section-head">
+            <div>
+              <h2>Mitreisende</h2>
+              <p>Alle, die in den Antworten auftauchen sollen.</p>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="input-row">
+              <label>
+                Name
+                <input id="participantInput" maxlength="36" autocomplete="off" placeholder="z. B. Lisa">
+              </label>
+              <button class="button coral" id="addParticipant" type="button"><span aria-hidden="true">+</span> Name</button>
+            </div>
+            <div class="chip-grid" id="participantList"></div>
+          </div>
+
+          <div class="section-head">
+            <div>
+              <h2>Fragen</h2>
+              <p>Alles, was vor der Reise schon nach Drama, Chaos oder Legende riecht.</p>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="input-row">
+              <label>
+                Neue Frage
+                <input id="questionInput" maxlength="140" autocomplete="off" placeholder="Wer ...?">
+              </label>
+              <button class="button coral" id="addQuestion" type="button"><span aria-hidden="true">+</span> Frage</button>
+            </div>
+            <div class="question-list" id="questionList"></div>
+          </div>
+        </div>
+
+        <aside class="stack">
+          <div class="section-head">
+            <div>
+              <h2>Schnell reinwerfen</h2>
+              <p>Fertige Fragen, falls der Kopf gerade im Urlaubsmodus ist.</p>
+            </div>
+          </div>
+          <div class="quick-list" id="quickQuestionList"></div>
+          <div class="danger-zone">
+            <button class="button secondary" id="resetDemo" type="button"><span aria-hidden="true">↺</span> Vorlage neu laden</button>
+            <button class="button secondary" id="clearVotes" type="button"><span aria-hidden="true">×</span> Stimmen leeren</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="voteView">
+      <div class="section-head">
+        <div>
+          <h2>Abstimmen</h2>
+          <p>Eine Person auswählen, jede Frage beantworten, Code kopieren.</p>
+        </div>
+        <button class="button secondary" data-go="results" type="button"><span aria-hidden="true">↗</span> Auswertung</button>
+      </div>
+
+      <div class="vote-meta">
+        <label>
+          Ich bin
+          <select id="voterSelect"></select>
+        </label>
+        <div class="save-row">
+          <span class="muted" id="voteProgress">0 von 0 beantwortet</span>
+          <button class="button teal" id="saveVote" type="button"><span aria-hidden="true">✓</span> Stimme speichern</button>
+        </div>
+      </div>
+
+      <div class="vote-list" id="voteList"></div>
+
+      <div class="code-box" id="codeBox">
+        <label>
+          Antwort-Code
+          <textarea id="answerCode" readonly></textarea>
+        </label>
+        <div class="code-actions">
+          <button class="button coral" id="copyAnswerCode" type="button"><span aria-hidden="true">⧉</span> Code kopieren</button>
+          <button class="button secondary" id="copyMessage" type="button"><span aria-hidden="true">⧉</span> Nachricht kopieren</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="resultsView">
+      <div class="section-head">
+        <div>
+          <h2>Auswertung</h2>
+          <p>Alle gespeicherten und importierten Antworten als kleine Reise-Awards.</p>
+        </div>
+        <div class="footer-actions owner-only">
+          <button class="button secondary" id="copyResults" type="button"><span aria-hidden="true">⧉</span> Ergebnistext</button>
+          <button class="button secondary" id="exportCsv" type="button"><span aria-hidden="true">↓</span> CSV</button>
+        </div>
+      </div>
+
+      <div class="summary-grid" id="summaryGrid"></div>
+
+      <div class="grid-two">
+        <div class="result-list" id="resultList"></div>
+        <aside class="import-zone owner-only">
+          <div class="section-head">
+            <div>
+              <h2>Codes importieren</h2>
+              <p>Antwort-Codes von Freunden hier sammeln.</p>
+            </div>
+          </div>
+          <label>
+            Antwort-Code
+            <textarea id="importCode" placeholder="reise-orakel:..."></textarea>
+          </label>
+          <button class="button coral" id="importVote" type="button"><span aria-hidden="true">+</span> Code importieren</button>
+          <label class="button secondary" for="importStateFile">
+            <span aria-hidden="true">↑</span> Sicherung laden
+          </label>
+          <input id="importStateFile" type="file" accept="application/json" hidden>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const storageKey = "reise-orakel-state-v1";
+    const defaultQuestions = [
+      "Wer geht am ehesten verloren, obwohl Google Maps offen ist?",
+      "Wer packt für drei Tage wie für eine Expedition?",
+      "Wer sagt \"nur ein Bier\" und meint eine ganze Nebenhandlung?",
+      "Wer vergisst als Erstes etwas Wichtiges?",
+      "Wer wird zum inoffiziellen Reiseleiter?",
+      "Wer bestellt das mutigste Essen?",
+      "Wer macht aus jedem Stopp ein Fotoshooting?",
+      "Wer sagt am häufigsten \"Ich bin in 5 Minuten fertig\"?",
+      "Wer findet den besten Spot, ohne zu suchen?",
+      "Wer überredet alle zu einer schlechten, aber legendären Idee?",
+      "Wer ist am Morgen überraschend fit?",
+      "Wer erzählt die Geschichte später am dramatischsten?"
+    ];
+
+    const quickQuestions = [
+      "Wer kauft am Flughafen etwas komplett Unnötiges?",
+      "Wer schläft überall innerhalb von 90 Sekunden ein?",
+      "Wer hat immer Snacks, aber nie Ladeakku?",
+      "Wer macht aus Versehen einen neuen Insider?",
+      "Wer fragt nach dem WLAN, bevor der Koffer steht?",
+      "Wer plant den Tag und ignoriert den Plan zuerst?",
+      "Wer wird von Einheimischen sofort adoptiert?",
+      "Wer braucht am längsten im Bad?",
+      "Wer sagt \"Ich brauche nichts\" und leiht sich dann alles?",
+      "Wer macht die Playlist und verteidigt sie wie ein Manifest?"
+    ];
+
+    const defaultParticipants = ["Anna", "Ben", "Clara", "David", "Mia", "Tom"];
+
+    let state = loadState();
+    let activeTab = "setup";
+    let groupMode = false;
+    let draftAnswers = {};
+    let lastAnswerCode = "";
+    let toastTimer = 0;
+    let onlineState = { available: false, loading: false, error: "" };
+
+    const el = {
+      pollTitle: document.querySelector("#pollTitle"),
+      pollDestination: document.querySelector("#pollDestination"),
+      participantInput: document.querySelector("#participantInput"),
+      participantList: document.querySelector("#participantList"),
+      addParticipant: document.querySelector("#addParticipant"),
+      questionInput: document.querySelector("#questionInput"),
+      questionList: document.querySelector("#questionList"),
+      addQuestion: document.querySelector("#addQuestion"),
+      quickQuestionList: document.querySelector("#quickQuestionList"),
+      voterSelect: document.querySelector("#voterSelect"),
+      voteList: document.querySelector("#voteList"),
+      voteProgress: document.querySelector("#voteProgress"),
+      saveVote: document.querySelector("#saveVote"),
+      codeBox: document.querySelector("#codeBox"),
+      answerCode: document.querySelector("#answerCode"),
+      copyAnswerCode: document.querySelector("#copyAnswerCode"),
+      copyMessage: document.querySelector("#copyMessage"),
+      summaryGrid: document.querySelector("#summaryGrid"),
+      resultList: document.querySelector("#resultList"),
+      importCode: document.querySelector("#importCode"),
+      importVote: document.querySelector("#importVote"),
+      copyShareLink: document.querySelector("#copyShareLink"),
+      exportState: document.querySelector("#exportState"),
+      importStateFile: document.querySelector("#importStateFile"),
+      exportCsv: document.querySelector("#exportCsv"),
+      copyResults: document.querySelector("#copyResults"),
+      resetDemo: document.querySelector("#resetDemo"),
+      clearVotes: document.querySelector("#clearVotes"),
+      badgeTrip: document.querySelector("#badgeTrip"),
+      badgeCount: document.querySelector("#badgeCount"),
+      badgeQuestions: document.querySelector("#badgeQuestions"),
+      badgeOnline: document.querySelector("#badgeOnline"),
+      toast: document.querySelector("#toast")
+    };
+
+    init();
+
+    async function init() {
+      applyHashConfig();
+      bindEvents();
+      render();
+      await syncVotesFromCloud(false);
+    }
+
+    function makeDefaultState() {
+      return {
+        version: 1,
+        title: "Trip-Orakel 2026",
+        destination: "Unsere Reise",
+        participants: defaultParticipants,
+        questions: defaultQuestions.map((text) => ({ id: makeId("q"), text })),
+        votes: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (!saved) return makeDefaultState();
+        const parsed = JSON.parse(saved);
+        return normalizeState(parsed);
+      } catch {
+        return makeDefaultState();
+      }
+    }
+
+    function normalizeState(input) {
+      const fallback = makeDefaultState();
+      const participants = Array.isArray(input.participants)
+        ? uniqueClean(input.participants).slice(0, 40)
+        : fallback.participants;
+      const questions = Array.isArray(input.questions)
+        ? input.questions
+            .map((question) => ({
+              id: String(question.id || makeId("q")),
+              text: cleanText(question.text, 140)
+            }))
+            .filter((question) => question.text)
+            .slice(0, 60)
+        : fallback.questions;
+      const validQuestionIds = new Set(questions.map((question) => question.id));
+      const validParticipants = new Set(participants);
+      const votes = Array.isArray(input.votes)
+        ? input.votes.map((vote) => normalizeVote(vote, validQuestionIds, validParticipants)).filter(Boolean)
+        : [];
+
+      return {
+        version: 1,
+        title: cleanText(input.title, 80) || fallback.title,
+        destination: cleanText(input.destination, 80) || fallback.destination,
+        participants,
+        questions,
+        votes
+      };
+    }
+
+    function normalizeVote(vote, validQuestionIds, validParticipants) {
+      if (!vote || !validParticipants.has(vote.voter) || typeof vote.answers !== "object") return null;
+      const answers = {};
+      for (const [questionId, participant] of Object.entries(vote.answers)) {
+        if (validQuestionIds.has(questionId) && validParticipants.has(participant)) {
+          answers[questionId] = participant;
+        }
+      }
+      return {
+        id: String(vote.id || makeId("v")),
+        voter: vote.voter,
+        answers,
+        createdAt: vote.createdAt || new Date().toISOString()
+      };
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-tab]").forEach((button) => {
+        button.addEventListener("click", () => setTab(button.dataset.tab));
+      });
+      document.querySelectorAll("[data-go]").forEach((button) => {
+        button.addEventListener("click", () => setTab(button.dataset.go));
+      });
+
+      el.pollTitle.addEventListener("input", () => {
+        state.title = cleanText(el.pollTitle.value, 80);
+        saveAndRender(false);
+      });
+      el.pollDestination.addEventListener("input", () => {
+        state.destination = cleanText(el.pollDestination.value, 80);
+        saveAndRender(false);
+      });
+
+      el.addParticipant.addEventListener("click", addParticipantFromInput);
+      el.participantInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") addParticipantFromInput();
+      });
+
+      el.addQuestion.addEventListener("click", addQuestionFromInput);
+      el.questionInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") addQuestionFromInput();
+      });
+
+      el.voterSelect.addEventListener("change", () => {
+        loadDraftForVoter();
+        renderVote();
+      });
+      el.saveVote.addEventListener("click", saveVote);
+      el.copyAnswerCode.addEventListener("click", () => copyText(lastAnswerCode, "Antwort-Code kopiert."));
+      el.copyMessage.addEventListener("click", copyAnswerMessage);
+      el.importVote.addEventListener("click", importVoteFromTextarea);
+      el.copyShareLink.addEventListener("click", copyShareLink);
+      el.exportState.addEventListener("click", exportState);
+      el.importStateFile.addEventListener("change", importStateFile);
+      el.exportCsv.addEventListener("click", exportCsv);
+      el.copyResults.addEventListener("click", () => copyText(makeResultsText(), "Ergebnistext kopiert."));
+      el.resetDemo.addEventListener("click", resetTemplate);
+      el.clearVotes.addEventListener("click", clearVotes);
+      window.addEventListener("hashchange", () => {
+        applyHashConfig();
+        render();
+        syncVotesFromCloud(false);
+      });
+    }
+
+    function render() {
+      el.pollTitle.value = state.title;
+      el.pollDestination.value = state.destination;
+      el.badgeTrip.textContent = state.destination || state.title;
+      el.badgeCount.textContent = `${state.votes.length} ${state.votes.length === 1 ? "Stimme" : "Stimmen"}`;
+      el.badgeQuestions.textContent = `${state.questions.length} ${state.questions.length === 1 ? "Frage" : "Fragen"}`;
+      el.badgeOnline.textContent = onlineState.loading
+        ? "Online lädt"
+        : onlineState.available
+          ? "Online"
+          : "Lokal";
+      renderTabs();
+      renderParticipants();
+      renderQuestions();
+      renderQuickQuestions();
+      renderVote();
+      renderResults();
+    }
+
+    function renderTabs() {
+      document.body.classList.toggle("group-mode", groupMode);
+      document.querySelectorAll("[data-tab]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.tab === activeTab);
+      });
+      document.querySelectorAll(".view").forEach((view) => view.classList.remove("is-active"));
+      document.querySelector(`#${activeTab}View`).classList.add("is-active");
+    }
+
+    function renderParticipants() {
+      el.participantList.replaceChildren();
+      if (!state.participants.length) {
+        el.participantList.append(emptyNode("Noch keine Namen."));
+        return;
+      }
+
+      state.participants.forEach((name) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        const label = document.createElement("span");
+        label.textContent = name;
+        const remove = document.createElement("button");
+        remove.className = "icon-button";
+        remove.type = "button";
+        remove.title = `${name} entfernen`;
+        remove.setAttribute("aria-label", `${name} entfernen`);
+        remove.textContent = "×";
+        remove.addEventListener("click", () => removeParticipant(name));
+        chip.append(label, remove);
+        el.participantList.append(chip);
+      });
+    }
+
+    function renderQuestions() {
+      el.questionList.replaceChildren();
+      if (!state.questions.length) {
+        el.questionList.append(emptyNode("Noch keine Fragen."));
+        return;
+      }
+
+      state.questions.forEach((question, index) => {
+        const row = document.createElement("div");
+        row.className = "question-row";
+
+        const number = document.createElement("div");
+        number.className = "drag-dot";
+        number.textContent = String(index + 1);
+
+        const input = document.createElement("input");
+        input.value = question.text;
+        input.maxLength = 140;
+        input.setAttribute("aria-label", `Frage ${index + 1}`);
+        input.addEventListener("input", () => {
+          question.text = cleanText(input.value, 140);
+          saveState();
+          renderVote();
+          renderResults();
+        });
+
+        const remove = document.createElement("button");
+        remove.className = "icon-button";
+        remove.type = "button";
+        remove.title = "Frage entfernen";
+        remove.setAttribute("aria-label", "Frage entfernen");
+        remove.textContent = "×";
+        remove.addEventListener("click", () => removeQuestion(question.id));
+
+        row.append(number, input, remove);
+        el.questionList.append(row);
+      });
+    }
+
+    function renderQuickQuestions() {
+      el.quickQuestionList.replaceChildren();
+      quickQuestions.forEach((text) => {
+        const button = document.createElement("button");
+        button.className = "button quick-button";
+        button.type = "button";
+        button.textContent = text;
+        button.addEventListener("click", () => addQuestion(text));
+        el.quickQuestionList.append(button);
+      });
+    }
+
+    function renderVote() {
+      const currentVoter = el.voterSelect.value;
+      el.voterSelect.replaceChildren();
+      state.participants.forEach((participant) => {
+        const option = document.createElement("option");
+        option.value = participant;
+        option.textContent = participant;
+        el.voterSelect.append(option);
+      });
+      if (state.participants.includes(currentVoter)) {
+        el.voterSelect.value = currentVoter;
+      }
+      if (!el.voterSelect.value && state.participants[0]) {
+        el.voterSelect.value = state.participants[0];
+      }
+      if (!Object.keys(draftAnswers).length) loadDraftForVoter();
+
+      el.voteList.replaceChildren();
+      if (state.participants.length < 2 || !state.questions.length) {
+        el.voteList.append(emptyNode("Für die Abstimmung brauchst du mindestens zwei Namen und eine Frage."));
+        el.saveVote.disabled = true;
+        el.voteProgress.textContent = "0 von 0 beantwortet";
+        return;
+      }
+
+      state.questions.forEach((question, index) => {
+        const card = document.createElement("article");
+        card.className = "vote-card";
+
+        const title = document.createElement("h3");
+        title.textContent = `${index + 1}. ${question.text}`;
+        card.append(title);
+
+        const choices = document.createElement("div");
+        choices.className = "choice-grid";
+        state.participants.forEach((participant) => {
+          const button = document.createElement("button");
+          button.className = "choice";
+          button.type = "button";
+          button.textContent = participant;
+          button.classList.toggle("is-selected", draftAnswers[question.id] === participant);
+          button.addEventListener("click", () => {
+            draftAnswers[question.id] = participant;
+            renderVote();
+          });
+          choices.append(button);
+        });
+
+        card.append(choices);
+        el.voteList.append(card);
+      });
+
+      const answered = state.questions.filter((question) => draftAnswers[question.id]).length;
+      el.voteProgress.textContent = `${answered} von ${state.questions.length} beantwortet`;
+      el.saveVote.disabled = answered !== state.questions.length || !el.voterSelect.value;
+    }
+
+    function renderResults() {
+      const aggregate = buildAggregate();
+      renderSummary(aggregate);
+      el.resultList.replaceChildren();
+
+      if (!state.votes.length) {
+        el.resultList.append(emptyNode("Noch keine Stimmen gespeichert."));
+        return;
+      }
+
+      state.questions.forEach((question) => {
+        const result = aggregate.byQuestion[question.id];
+        const card = document.createElement("article");
+        card.className = "result-card";
+
+        const title = document.createElement("h3");
+        title.textContent = question.text;
+        card.append(title);
+
+        const winnerLine = document.createElement("div");
+        winnerLine.className = "winner-line";
+        const label = document.createElement("span");
+        label.textContent = "Award:";
+        const winner = document.createElement("span");
+        winner.className = "winner-name";
+        winner.textContent = result.winners.length ? result.winners.join(", ") : "noch offen";
+        const detail = document.createElement("span");
+        detail.textContent = result.max ? `mit ${result.max} ${result.max === 1 ? "Stimme" : "Stimmen"}` : "ohne Stimmen";
+        winnerLine.append(label, winner, detail);
+        card.append(winnerLine);
+
+        const bars = document.createElement("div");
+        bars.className = "bars";
+        state.participants.forEach((participant) => {
+          const count = result.counts[participant] || 0;
+          const row = document.createElement("div");
+          row.className = "bar-row";
+
+          const name = document.createElement("span");
+          name.className = "bar-label";
+          name.textContent = participant;
+
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          fill.style.width = `${result.total ? Math.max((count / result.total) * 100, count ? 6 : 0) : 0}%`;
+          track.append(fill);
+
+          const number = document.createElement("span");
+          number.textContent = String(count);
+
+          row.append(name, track, number);
+          bars.append(row);
+        });
+        card.append(bars);
+        el.resultList.append(card);
+      });
+    }
+
+    function renderSummary(aggregate) {
+      el.summaryGrid.replaceChildren();
+      const topOverall = aggregate.overallSorted[0];
+      const topQuestions = aggregate.questionLeaders.slice(0, 2).map((entry) => entry.name).filter(Boolean).join(", ");
+      const cards = [
+        {
+          label: "Stimmen",
+          value: String(state.votes.length),
+          detail: `${state.participants.length} Mitreisende`
+        },
+        {
+          label: "Gesamt-Orakel",
+          value: topOverall ? topOverall.name : "offen",
+          detail: topOverall ? `${topOverall.count} Nennungen insgesamt` : "Noch keine Daten"
+        },
+        {
+          label: "Top-Awards",
+          value: topQuestions || "offen",
+          detail: `${state.questions.length} Fragen aktiv`
+        }
+      ];
+
+      cards.forEach((cardData) => {
+        const card = document.createElement("article");
+        card.className = "summary-card";
+        const label = document.createElement("span");
+        label.className = "muted";
+        label.textContent = cardData.label;
+        const value = document.createElement("div");
+        value.className = "summary-number";
+        value.textContent = cardData.value;
+        const detail = document.createElement("span");
+        detail.className = "muted";
+        detail.textContent = cardData.detail;
+        card.append(label, value, detail);
+        el.summaryGrid.append(card);
+      });
+    }
+
+    function addParticipantFromInput() {
+      const name = cleanText(el.participantInput.value, 36);
+      if (!name) return;
+      if (state.participants.includes(name)) {
+        toast("Der Name ist schon dabei.");
+        return;
+      }
+      state.participants.push(name);
+      el.participantInput.value = "";
+      saveAndRender();
+    }
+
+    function removeParticipant(name) {
+      state.participants = state.participants.filter((participant) => participant !== name);
+      state.votes = state.votes
+        .map((vote) => ({
+          ...vote,
+          answers: Object.fromEntries(Object.entries(vote.answers).filter(([, participant]) => participant !== name))
+        }))
+        .filter((vote) => vote.voter !== name);
+      if (el.voterSelect.value === name) draftAnswers = {};
+      saveAndRender();
+    }
+
+    function addQuestionFromInput() {
+      const text = cleanText(el.questionInput.value, 140);
+      if (!text) return;
+      addQuestion(text);
+      el.questionInput.value = "";
+    }
+
+    function addQuestion(text) {
+      const cleaned = cleanText(text, 140);
+      if (!cleaned) return;
+      if (state.questions.some((question) => question.text.toLowerCase() === cleaned.toLowerCase())) {
+        toast("Die Frage ist schon drin.");
+        return;
+      }
+      state.questions.push({ id: makeId("q"), text: cleaned });
+      saveAndRender();
+    }
+
+    function removeQuestion(questionId) {
+      state.questions = state.questions.filter((question) => question.id !== questionId);
+      state.votes = state.votes.map((vote) => {
+        const answers = { ...vote.answers };
+        delete answers[questionId];
+        return { ...vote, answers };
+      });
+      delete draftAnswers[questionId];
+      saveAndRender();
+    }
+
+    function loadDraftForVoter() {
+      const voter = el.voterSelect.value;
+      const existing = state.votes.find((vote) => vote.voter === voter);
+      draftAnswers = existing ? { ...existing.answers } : {};
+      el.codeBox.classList.remove("is-visible");
+      lastAnswerCode = "";
+    }
+
+    async function saveVote() {
+      const voter = el.voterSelect.value;
+      if (!voter) return;
+      const missing = state.questions.find((question) => !draftAnswers[question.id]);
+      if (missing) {
+        toast("Bitte alle Fragen beantworten.");
+        return;
+      }
+      const vote = {
+        id: makeId("v"),
+        voter,
+        answers: Object.fromEntries(state.questions.map((question) => [question.id, draftAnswers[question.id]])),
+        createdAt: new Date().toISOString()
+      };
+      state.votes = state.votes.filter((item) => item.voter !== voter);
+      state.votes.push(vote);
+      lastAnswerCode = makeVoteCode(vote);
+      el.answerCode.value = lastAnswerCode;
+      el.codeBox.classList.add("is-visible");
+      saveAndRender();
+      const savedOnline = await saveVoteToCloud(vote);
+      if (savedOnline) {
+        await syncVotesFromCloud(false);
+      }
+      toast(savedOnline ? "Stimme online gespeichert." : "Stimme lokal gespeichert.");
+    }
+
+    async function importVoteFromTextarea() {
+      const value = el.importCode.value.trim();
+      if (!value) return;
+      const imported = parseVoteCode(value);
+      if (!imported) {
+        toast("Der Code passt nicht.");
+        return;
+      }
+      const validQuestionIds = new Set(state.questions.map((question) => question.id));
+      const validParticipants = new Set(state.participants);
+      const vote = normalizeVote(imported.vote, validQuestionIds, validParticipants);
+      if (!vote) {
+        toast("Der Code passt nicht zu dieser Runde.");
+        return;
+      }
+      state.votes = state.votes.filter((item) => item.voter !== vote.voter);
+      state.votes.push(vote);
+      el.importCode.value = "";
+      saveAndRender();
+      const savedOnline = await saveVoteToCloud(vote);
+      if (savedOnline) {
+        await syncVotesFromCloud(false);
+      }
+      toast(savedOnline ? `${vote.voter} online importiert.` : `${vote.voter} lokal importiert.`);
+    }
+
+    function canUseCloud() {
+      return location.protocol !== "file:";
+    }
+
+    async function syncVotesFromCloud(showToast) {
+      if (!canUseCloud()) return false;
+      onlineState = { ...onlineState, loading: true };
+      render();
+      try {
+        const response = await fetch(`/api/votes?pollId=${encodeURIComponent(configFingerprint())}`, {
+          headers: { Accept: "application/json" }
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        const validQuestionIds = new Set(state.questions.map((question) => question.id));
+        const validParticipants = new Set(state.participants);
+        state.votes = Array.isArray(payload.votes)
+          ? payload.votes.map((vote) => normalizeVote(vote, validQuestionIds, validParticipants)).filter(Boolean)
+          : [];
+        onlineState = { available: true, loading: false, error: "" };
+        saveAndRender();
+        if (showToast) toast("Online-Stimmen geladen.");
+        return true;
+      } catch (error) {
+        onlineState = { available: false, loading: false, error: String(error && error.message ? error.message : error) };
+        render();
+        if (showToast) toast("Online-Speicher noch nicht verbunden.");
+        return false;
+      }
+    }
+
+    async function saveVoteToCloud(vote) {
+      if (!canUseCloud()) return false;
+      onlineState = { ...onlineState, loading: true };
+      render();
+      try {
+        const response = await fetch("/api/votes", {
+          method: "POST",
+          headers: {
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            pollId: configFingerprint(),
+            vote
+          })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        onlineState = { available: true, loading: false, error: "" };
+        render();
+        return true;
+      } catch (error) {
+        onlineState = { available: false, loading: false, error: String(error && error.message ? error.message : error) };
+        render();
+        return false;
+      }
+    }
+
+    function copyShareLink() {
+      const config = {
+        version: 1,
+        title: state.title,
+        destination: state.destination,
+        participants: state.participants,
+        questions: state.questions
+      };
+      const base = `${location.origin}${location.pathname}`;
+      const fallbackBase = location.href.split("#")[0];
+      const link = `${location.protocol === "file:" ? fallbackBase : base}#group=${encodeData(config)}`;
+      copyText(link, "Gruppenlink kopiert.");
+    }
+
+    function exportState() {
+      downloadText(
+        `reise-orakel-${slugify(state.destination || state.title)}.json`,
+        JSON.stringify(state, null, 2),
+        "application/json"
+      );
+    }
+
+    function importStateFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          state = normalizeState(parsed);
+          draftAnswers = {};
+          saveAndRender();
+          toast("Sicherung geladen.");
+        } catch {
+          toast("Die Datei konnte nicht geladen werden.");
+        }
+        event.target.value = "";
+      });
+      reader.readAsText(file);
+    }
+
+    function exportCsv() {
+      const rows = [["Frage", "Person", "Stimmen"]];
+      const aggregate = buildAggregate();
+      state.questions.forEach((question) => {
+        state.participants.forEach((participant) => {
+          rows.push([question.text, participant, String(aggregate.byQuestion[question.id].counts[participant] || 0)]);
+        });
+      });
+      const csv = rows.map((row) => row.map(csvCell).join(";")).join("\n");
+      downloadText(`reise-orakel-${slugify(state.destination || state.title)}.csv`, csv, "text/csv;charset=utf-8");
+    }
+
+    function resetTemplate() {
+      if (!confirm("Vorlage neu laden? Aktuelle Fragen, Namen und Stimmen werden ersetzt.")) return;
+      state = makeDefaultState();
+      draftAnswers = {};
+      saveAndRender();
+      toast("Vorlage neu geladen.");
+    }
+
+    function clearVotes() {
+      if (!state.votes.length) return;
+      if (!confirm("Alle lokal gespeicherten Stimmen löschen? Online-Stimmen in Notion bleiben bestehen.")) return;
+      state.votes = [];
+      draftAnswers = {};
+      saveAndRender();
+      toast("Lokale Stimmen geleert.");
+    }
+
+    function buildAggregate() {
+      const byQuestion = {};
+      const overall = Object.fromEntries(state.participants.map((participant) => [participant, 0]));
+      state.questions.forEach((question) => {
+        const counts = Object.fromEntries(state.participants.map((participant) => [participant, 0]));
+        state.votes.forEach((vote) => {
+          const participant = vote.answers[question.id];
+          if (participant && participant in counts) {
+            counts[participant] += 1;
+            overall[participant] += 1;
+          }
+        });
+        const max = Math.max(0, ...Object.values(counts));
+        const winners = max ? Object.entries(counts).filter(([, count]) => count === max).map(([name]) => name) : [];
+        const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+        byQuestion[question.id] = { counts, max, winners, total };
+      });
+
+      const overallSorted = Object.entries(overall)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "de"));
+      const questionLeaders = state.questions.map((question) => {
+        const result = byQuestion[question.id];
+        return { question: question.text, name: result.winners[0] || "", count: result.max };
+      }).filter((entry) => entry.count > 0);
+
+      return { byQuestion, overall, overallSorted, questionLeaders };
+    }
+
+    function makeResultsText() {
+      const aggregate = buildAggregate();
+      const lines = [`${state.title} - ${state.destination}`, ""];
+      state.questions.forEach((question) => {
+        const result = aggregate.byQuestion[question.id];
+        const winners = result.winners.length ? result.winners.join(", ") : "noch offen";
+        lines.push(`${question.text}`);
+        lines.push(`Award: ${winners}${result.max ? ` (${result.max})` : ""}`);
+        lines.push("");
+      });
+      const top = aggregate.overallSorted.filter((entry) => entry.count > 0).slice(0, 5);
+      if (top.length) {
+        lines.push("Gesamt:");
+        top.forEach((entry, index) => lines.push(`${index + 1}. ${entry.name}: ${entry.count}`));
+      }
+      return lines.join("\n");
+    }
+
+    function copyAnswerMessage() {
+      if (!lastAnswerCode) return;
+      const voter = el.voterSelect.value || "Ich";
+      const message = `${voter}s Antwort-Code für ${state.title}:\n\n${lastAnswerCode}`;
+      copyText(message, "Nachricht kopiert.");
+    }
+
+    function makeVoteCode(vote) {
+      return `reise-orakel:${encodeData({
+        type: "vote",
+        version: 1,
+        fingerprint: configFingerprint(),
+        vote
+      })}`;
+    }
+
+    function parseVoteCode(raw) {
+      try {
+        const text = raw.trim();
+        const encoded = text.startsWith("reise-orakel:") ? text.slice("reise-orakel:".length) : text;
+        const parsed = decodeData(encoded);
+        return parsed && parsed.type === "vote" ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function applyHashConfig() {
+      const hash = location.hash.replace(/^#/, "");
+      const isGroupLink = hash.startsWith("group=");
+      const isOwnerLink = hash.startsWith("poll=");
+      if (!isGroupLink && !isOwnerLink) return;
+      try {
+        const config = decodeData(hash.slice(isGroupLink ? 6 : 5));
+        state = normalizeState({ ...config, votes: [] });
+        groupMode = isGroupLink;
+        activeTab = isGroupLink ? "vote" : "setup";
+        draftAnswers = {};
+        saveState();
+        if (!isGroupLink) {
+          history.replaceState(null, "", location.pathname + location.search);
+        }
+        toast("Runde geladen.");
+      } catch {
+        toast("Der Gruppenlink konnte nicht geladen werden.");
+      }
+    }
+
+    function setTab(tab) {
+      if (groupMode && tab === "setup") {
+        activeTab = "vote";
+        render();
+        return;
+      }
+      activeTab = tab;
+      if (tab === "vote") loadDraftForVoter();
+      render();
+      if (tab === "results") syncVotesFromCloud(false);
+    }
+
+    function saveAndRender(showToast) {
+      saveState();
+      render();
+      if (showToast) toast(showToast);
+    }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function cleanText(value, maxLength) {
+      return String(value || "").replace(/\s+/g, " ").trim().slice(0, maxLength);
+    }
+
+    function uniqueClean(values) {
+      const seen = new Set();
+      const result = [];
+      values.forEach((value) => {
+        const cleaned = cleanText(value, 36);
+        if (cleaned && !seen.has(cleaned)) {
+          seen.add(cleaned);
+          result.push(cleaned);
+        }
+      });
+      return result;
+    }
+
+    function makeId(prefix) {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function encodeData(value) {
+      const json = JSON.stringify(value);
+      const bytes = new TextEncoder().encode(json);
+      let binary = "";
+      bytes.forEach((byte) => {
+        binary += String.fromCharCode(byte);
+      });
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeData(value) {
+      let normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+      normalized += "=".repeat((4 - (normalized.length % 4)) % 4);
+      const binary = atob(normalized);
+      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function configFingerprint() {
+      const config = JSON.stringify({
+        title: state.title,
+        destination: state.destination,
+        participants: state.participants,
+        questions: state.questions.map((question) => [question.id, question.text])
+      });
+      let hash = 2166136261;
+      for (let index = 0; index < config.length; index += 1) {
+        hash ^= config.charCodeAt(index);
+        hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+      }
+      return (hash >>> 0).toString(36);
+    }
+
+    async function copyText(text, message) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.append(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+      }
+      toast(message || "Kopiert.");
+    }
+
+    function downloadText(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(value) {
+      return `"${String(value).replace(/"/g, "\"\"")}"`;
+    }
+
+    function slugify(value) {
+      return cleanText(value, 60)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "") || "reise";
+    }
+
+    function emptyNode(text) {
+      const node = document.createElement("div");
+      node.className = "empty";
+      node.textContent = text;
+      return node;
+    }
+
+    function toast(message) {
+      window.clearTimeout(toastTimer);
+      el.toast.textContent = message;
+      el.toast.classList.add("is-visible");
+      toastTimer = window.setTimeout(() => el.toast.classList.remove("is-visible"), 2600);
+    }
+  </script>
+</body>
+</html>
